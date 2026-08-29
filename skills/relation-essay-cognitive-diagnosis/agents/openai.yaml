@@ -1,0 +1,4 @@
+interface:
+  display_name: "关系型作文认知诊断"
+  short_description: "基于文本证据诊断关系型作文并生成60分评分与最小修复"
+  default_prompt: "使用 $relation-essay-cognitive-diagnosis 诊断这篇关系型作文，引用原文证据并输出结构化评分。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "关系型作文审题求解"
+  short_description: "用七步程序带学生审题，并为教师生成可教、可检查的审题任务"
+  default_prompt: "使用 $relation-essay-prompt-solving 带我完成这道关系型作文的审题求解，不要直接替我给答案。"

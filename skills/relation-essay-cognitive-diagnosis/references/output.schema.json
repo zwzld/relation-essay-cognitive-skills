@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "relation-essay-cognitive-diagnosis-v0.1.schema.json",
+  "title": "关系型作文认知诊断输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "profile_id", "ocr", "task_completion", "diagnoses", "dimensions", "score", "primary_fault", "minimal_repairs", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "status": {"enum": ["complete", "insufficient_input"]},
+    "profile_id": {"type": "string"},
+    "ocr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_type", "confidence", "uncertain_spans"],
+      "properties": {
+        "source_type": {"enum": ["direct_text", "ocr_with_image", "ocr_text_only"]},
+        "confidence": {"enum": ["high", "medium", "low", "unknown"]},
+        "uncertain_spans": {"type": "array", "items": {"$ref": "#/$defs/uncertainSpan"}}
+      }
+    },
+    "task_completion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["class", "reason", "evidence"],
+      "properties": {"class": {"enum": ["A", "B", "C", "undetermined"]}, "reason": {"type": "string"}, "evidence": {"$ref": "#/$defs/evidenceList"}}
+    },
+    "diagnoses": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["stage", "claim", "fault_code", "evidence"],
+        "properties": {
+          "stage": {"enum": ["题面解码", "语义定界", "结构建模", "问题定位", "求解变量生成", "压力测试", "精确求解"]},
+          "claim": {"type": "string"},
+          "fault_code": {"$ref": "#/$defs/faultCodeOrNull"},
+          "evidence": {"$ref": "#/$defs/evidenceList"}
+        }
+      }
+    },
+    "dimensions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["题意准确度", "关系完成度", "求解深度", "边界控制", "论证实现"],
+      "properties": {"题意准确度": {"$ref": "#/$defs/dimension"}, "关系完成度": {"$ref": "#/$defs/dimension"}, "求解深度": {"$ref": "#/$defs/dimension"}, "边界控制": {"$ref": "#/$defs/dimension"}, "论证实现": {"$ref": "#/$defs/dimension"}}
+    },
+    "score": {
+      "type": "object", "additionalProperties": false,
+      "required": ["range", "recommended", "confidence", "rationale"],
+      "properties": {"range": {"type": "string", "pattern": "^(0|[1-5]?[0-9]|60)-(0|[1-5]?[0-9]|60)$"}, "recommended": {"type": "integer", "minimum": 0, "maximum": 60}, "confidence": {"enum": ["high", "medium", "low"]}, "rationale": {"type": "string"}}
+    },
+    "primary_fault": {"$ref": "#/$defs/faultCodeOrNull"},
+    "secondary_fault": {"$ref": "#/$defs/faultCodeOrNull"},
+    "minimal_repairs": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/repair"}},
+    "rewrite_task": {"type": ["string", "null"]},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "faultCodeOrNull": {"type": ["string", "null"], "pattern": "^(E[1-3]|S[1-2]|R[1-3]|P[1-3]|K[1-9]|T[1-5]|C[1-3])$"},
+    "uncertainSpan": {"type": "object", "additionalProperties": false, "required": ["text", "location", "note"], "properties": {"text": {"type": "string"}, "location": {"type": "string"}, "note": {"type": "string"}}},
+    "evidence": {"type": "object", "additionalProperties": false, "required": ["quote", "location", "explanation"], "properties": {"quote": {"type": "string", "minLength": 1}, "location": {"type": "string"}, "explanation": {"type": "string"}}},
+    "evidenceList": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "dimension": {"type": "object", "additionalProperties": false, "required": ["level", "reason", "evidence"], "properties": {"level": {"enum": ["absent", "weak", "adequate", "strong", "exceptional"]}, "reason": {"type": "string"}, "evidence": {"$ref": "#/$defs/evidenceList"}}},
+    "repair": {"type": "object", "additionalProperties": false, "required": ["target", "action", "expected_effect"], "properties": {"target": {"type": "string"}, "action": {"type": "string"}, "expected_effect": {"type": "string"}}}
+  }
+}
